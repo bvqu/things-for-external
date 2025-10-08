@@ -1,0 +1,37 @@
+//Js replace the bools varibales with urs and its done
+
+static bool fenabled = false; // dowtv u want js leave it off
+if (GetAsyncKeyState(Options::Misc::FlyKey) & 0x1) {
+    fenabled = !fenabled;
+}
+
+if (Options::Misc::Flytglenabled && fenabled) {
+    auto hrp = character.FindFirstChild("HumanoidRootPart");
+    if (hrp) {
+        Vectors::Vector3 moveDir(0, 0, 0);
+        auto camCFrame = Globals::Roblox::Camera.CFrame();
+        Vectors::Vector3 lookVector(-camCFrame.r02, -camCFrame.r12, -camCFrame.r22);
+        Vectors::Vector3 rightVector(camCFrame.r00, camCFrame.r10, camCFrame.r20);
+        if (GetAsyncKeyState('W') & 0x8000) moveDir = moveDir + lookVector;
+        if (GetAsyncKeyState('S') & 0x8000) moveDir = moveDir - lookVector;
+        if (GetAsyncKeyState('A') & 0x8000) moveDir = moveDir - rightVector;
+        if (GetAsyncKeyState('D') & 0x8000) moveDir = moveDir + rightVector;
+        if (GetAsyncKeyState(VK_SPACE) & 0x8000) moveDir.y += 1.0f;
+        if (GetAsyncKeyState(VK_SHIFT) & 0x8000) moveDir.y -= 1.0f;
+        float speed = static_cast<float>(Options::Misc::flyvalue);
+        float mag = std::sqrt(moveDir.x * moveDir.x + moveDir.y * moveDir.y + moveDir.z * moveDir.z);
+        if (mag > 0.0f) {
+            moveDir.x = moveDir.x / mag * speed;
+            moveDir.y = moveDir.y / mag * speed;
+            moveDir.z = moveDir.z / mag * speed;
+        }
+        hrp.SetVelocity(moveDir);
+        hrp.SetCFrame(hrp.CFrame());
+        hrp.SetCanCollide(false);
+    }
+}
+else {
+    fenabled = false;
+}
+
+// CREDITS TO SYHOOK
